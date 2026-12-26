@@ -3,7 +3,6 @@ local Lighting = game:GetService("Lighting")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local Stats = game:GetService("Stats")
-local TweenService = game:GetService("TweenService")
 local HttpService = game:GetService("HttpService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -55,6 +54,14 @@ local fly_body_gyro
 local last_webhook = tick()
 local last_quest_check = tick()
 local last_farm_check = tick()
+
+local build_farm_tab
+local build_teleport_tab
+local build_player_tab
+local build_esp_tab
+local build_fruit_tab
+local build_combat_tab
+local build_settings_tab
 
 local function safe_set(inst, prop, val)
     if not inst then return end
@@ -559,140 +566,32 @@ local function webhook_loop()
     end)
 end
 
-local function create_ui()
-    local sg = Instance.new("ScreenGui")
-    sg.Name = "K7HUD"
-    sg.ResetOnSpawn = false
-    sg.IgnoreGuiInset = true
-    sg.DisplayOrder = 999999
-    sg.Parent = LP:WaitForChild("PlayerGui")
-    hud_gui = sg
-
-    local main = Instance.new("Frame")
-    main.Size = UDim2.new(0, 600, 0, 400)
-    main.Position = UDim2.new(0.5, -300, 0.5, -200)
-    main.BackgroundColor3 = Color3.new(0.08, 0.08, 0.1)
-    main.BackgroundTransparency = 0.1
-    main.BorderSizePixel = 0
-    main.Active = true
-    main.Draggable = true
-    main.Parent = sg
-
-    local title = Instance.new("Frame")
-    title.Size = UDim2.new(1, 0, 0, 30)
-    title.BackgroundColor3 = Color3.new(0.1, 0.6, 0.4)
-    title.BorderSizePixel = 0
-    title.Parent = main
-
-    local title_label = Instance.new("TextLabel")
-    title_label.Size = UDim2.new(1, -60, 1, 0)
-    title_label.Position = UDim2.new(0, 10, 0, 0)
-    title_label.BackgroundTransparency = 1
-    title_label.Text = "K7 HUD — ZiettKhueee"
-    title_label.TextColor3 = Color3.new(1, 1, 1)
-    title_label.Font = Enum.Font.Code
-    title_label.TextSize = 14
-    title_label.TextXAlignment = Enum.TextXAlignment.Left
-    title_label.Parent = title
-
-    local close = Instance.new("TextButton")
-    close.Size = UDim2.new(0, 30, 1, 0)
-    close.Position = UDim2.new(1, -30, 0, 0)
-    close.BackgroundColor3 = Color3.new(0.8, 0.2, 0.2)
-    close.BorderSizePixel = 0
-    close.Text = "X"
-    close.TextColor3 = Color3.new(1, 1, 1)
-    close.Font = Enum.Font.Code
-    close.TextSize = 14
-    close.Parent = title
-    close.MouseButton1Click:Connect(function()
-        sg:Destroy()
-    end)
-
-    local tab_bar = Instance.new("Frame")
-    tab_bar.Size = UDim2.new(1, 0, 0, 30)
-    tab_bar.Position = UDim2.new(0, 0, 0, 30)
-    tab_bar.BackgroundColor3 = Color3.new(0.12, 0.12, 0.15)
-    tab_bar.BorderSizePixel = 0
-    tab_bar.Parent = main
-
-    local content = Instance.new("Frame")
-    content.Size = UDim2.new(1, 0, 1, -60)
-    content.Position = UDim2.new(0, 0, 0, 60)
-    content.BackgroundColor3 = Color3.new(0.08, 0.08, 0.1)
-    content.BorderSizePixel = 0
-    content.Parent = main
-
-    local tabs = {
-        {name = "Farm", func = function() build_farm_tab(content) end},
-        {name = "Teleport", func = function() build_teleport_tab(content) end},
-        {name = "Player", func = function() build_player_tab(content) end},
-        {name = "ESP", func = function() build_esp_tab(content) end},
-        {name = "Fruit", func = function() build_fruit_tab(content) end},
-        {name = "Combat", func = function() build_combat_tab(content) end},
-        {name = "Settings", func = function() build_settings_tab(content) end},
-    }
-
-    local tab_buttons = {}
-
-    local function switch_tab(tab)
-        for _, child in ipairs(content:GetChildren()) do
-            child:Destroy()
-        end
-        for _, btn in ipairs(tab_buttons) do
-            btn.BackgroundColor3 = Color3.new(0.15, 0.15, 0.18)
-        end
-        tab.btn.BackgroundColor3 = Color3.new(0.1, 0.6, 0.4)
-        tab.func()
-    end
-
-    for i, tab in ipairs(tabs) do
-        local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(0, 80, 1, 0)
-        btn.Position = UDim2.new(0, (i-1)*80, 0, 0)
-        btn.BackgroundColor3 = Color3.new(0.15, 0.15, 0.18)
-        btn.BorderSizePixel = 0
-        btn.Text = tab.name
-        btn.TextColor3 = Color3.new(1, 1, 1)
-        btn.Font = Enum.Font.Code
-        btn.TextSize = 12
-        btn.Parent = tab_bar
-        tab.btn = btn
-        table.insert(tab_buttons, btn)
-        btn.MouseButton1Click:Connect(function()
-            switch_tab(tab)
-        end)
-    end
-
-    switch_tab(tabs[1])
-end
-
 local function make_toggle(parent, name, key, y)
     local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, -20, 0, 30)
-    frame.Position = UDim2.new(0, 10, 0, y)
+    frame.Size = UDim2.new(1, -16, 0, 26)
+    frame.Position = UDim2.new(0, 8, 0, y)
     frame.BackgroundTransparency = 1
     frame.Parent = parent
 
     local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, -60, 1, 0)
+    label.Size = UDim2.new(1, -50, 1, 0)
     label.BackgroundTransparency = 1
     label.Text = name
     label.TextColor3 = Color3.new(0.9, 0.9, 0.9)
     label.Font = Enum.Font.Code
-    label.TextSize = 12
+    label.TextSize = 11
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.Parent = frame
 
     local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 50, 0, 22)
-    btn.Position = UDim2.new(1, -50, 0.5, -11)
+    btn.Size = UDim2.new(0, 42, 0, 18)
+    btn.Position = UDim2.new(1, -42, 0.5, -9)
     btn.BackgroundColor3 = config[key] and Color3.new(0.1, 0.6, 0.4) or Color3.new(0.3, 0.3, 0.3)
     btn.BorderSizePixel = 0
     btn.Text = config[key] and "ON" or "OFF"
     btn.TextColor3 = Color3.new(1, 1, 1)
     btn.Font = Enum.Font.Code
-    btn.TextSize = 11
+    btn.TextSize = 10
     btn.Parent = frame
     btn.MouseButton1Click:Connect(function()
         config[key] = not config[key]
@@ -703,8 +602,8 @@ end
 
 local function make_slider(parent, name, key, min, max, y)
     local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, -20, 0, 30)
-    frame.Position = UDim2.new(0, 10, 0, y)
+    frame.Size = UDim2.new(1, -16, 0, 26)
+    frame.Position = UDim2.new(0, 8, 0, y)
     frame.BackgroundTransparency = 1
     frame.Parent = parent
 
@@ -714,23 +613,23 @@ local function make_slider(parent, name, key, min, max, y)
     label.Text = name
     label.TextColor3 = Color3.new(0.9, 0.9, 0.9)
     label.Font = Enum.Font.Code
-    label.TextSize = 12
+    label.TextSize = 11
     label.TextXAlignment = Enum.TextXAlignment.Left
     label.Parent = frame
 
     local value_label = Instance.new("TextLabel")
-    value_label.Size = UDim2.new(0, 60, 1, 0)
-    value_label.Position = UDim2.new(1, -60, 0, 0)
+    value_label.Size = UDim2.new(0, 50, 1, 0)
+    value_label.Position = UDim2.new(1, -50, 0, 0)
     value_label.BackgroundTransparency = 1
     value_label.Text = tostring(config[key])
     value_label.TextColor3 = Color3.new(0.6, 1, 0.75)
     value_label.Font = Enum.Font.Code
-    value_label.TextSize = 12
+    value_label.TextSize = 11
     value_label.Parent = frame
 
     local slider = Instance.new("TextButton")
-    slider.Size = UDim2.new(0.4, -60, 0, 6)
-    slider.Position = UDim2.new(0.5, 0, 0.5, -3)
+    slider.Size = UDim2.new(0.4, -50, 0, 5)
+    slider.Position = UDim2.new(0.5, 0, 0.5, -2.5)
     slider.BackgroundColor3 = Color3.new(0.3, 0.3, 0.3)
     slider.BorderSizePixel = 0
     slider.Text = ""
@@ -760,110 +659,110 @@ local function make_slider(parent, name, key, min, max, y)
     end)
 end
 
-local function build_farm_tab(parent)
-    make_toggle(parent, "Auto Farm", "auto_farm", 10)
-    make_toggle(parent, "Auto Quest", "auto_quest", 45)
-    make_toggle(parent, "Auto Fruit", "auto_fruit", 80)
-    make_toggle(parent, "Auto Raid", "auto_raid", 115)
-    make_toggle(parent, "Auto Leviathan", "auto_leviathan", 150)
-    make_toggle(parent, "Auto Christmas", "auto_christmas", 185)
-    make_toggle(parent, "Auto Race V4", "auto_race_v4", 220)
-    make_toggle(parent, "Get Melee", "get_melee", 255)
+build_farm_tab = function(parent)
+    make_toggle(parent, "Auto Farm", "auto_farm", 8)
+    make_toggle(parent, "Auto Quest", "auto_quest", 36)
+    make_toggle(parent, "Auto Fruit", "auto_fruit", 64)
+    make_toggle(parent, "Auto Raid", "auto_raid", 92)
+    make_toggle(parent, "Auto Leviathan", "auto_leviathan", 120)
+    make_toggle(parent, "Auto Christmas", "auto_christmas", 148)
+    make_toggle(parent, "Auto Race V4", "auto_race_v4", 176)
+    make_toggle(parent, "Get Melee", "get_melee", 204)
 end
 
-local function build_teleport_tab(parent)
+build_teleport_tab = function(parent)
     local scroll = Instance.new("ScrollingFrame")
-    scroll.Size = UDim2.new(1, -20, 1, -20)
-    scroll.Position = UDim2.new(0, 10, 0, 10)
+    scroll.Size = UDim2.new(1, -16, 1, -16)
+    scroll.Position = UDim2.new(0, 8, 0, 8)
     scroll.BackgroundTransparency = 1
     scroll.BorderSizePixel = 0
-    scroll.ScrollBarThickness = 4
+    scroll.ScrollBarThickness = 3
     scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
     scroll.Parent = parent
 
     local layout = Instance.new("UIListLayout")
-    layout.Padding = UDim.new(0, 4)
+    layout.Padding = UDim.new(0, 3)
     layout.Parent = scroll
 
     local islands = get_all_islands()
     for i, island in ipairs(islands) do
         local btn = Instance.new("TextButton")
-        btn.Size = UDim2.new(1, -10, 0, 28)
+        btn.Size = UDim2.new(1, -8, 0, 24)
         btn.BackgroundColor3 = Color3.new(0.15, 0.15, 0.18)
         btn.BorderSizePixel = 0
         btn.Text = island.name
         btn.TextColor3 = Color3.new(0.9, 0.9, 0.9)
         btn.Font = Enum.Font.Code
-        btn.TextSize = 12
+        btn.TextSize = 11
         btn.Parent = scroll
         btn.MouseButton1Click:Connect(function()
             teleport_to(island.pos)
         end)
     end
-    scroll.CanvasSize = UDim2.new(0, 0, 0, #islands * 32 + 10)
+    scroll.CanvasSize = UDim2.new(0, 0, 0, #islands * 27 + 8)
 end
 
-local function build_player_tab(parent)
-    make_slider(parent, "Speed", "speed", 16, 500, 10)
-    make_slider(parent, "Jump", "jump", 50, 500, 45)
-    make_toggle(parent, "Fly", "fly", 80)
-    make_slider(parent, "Fly Speed", "fly_speed", 50, 500, 115)
-    make_toggle(parent, "Noclip", "noclip", 150)
-    make_toggle(parent, "Anti AFK", "anti_afk", 185)
-    make_toggle(parent, "Anti Kick", "anti_kick", 220)
+build_player_tab = function(parent)
+    make_slider(parent, "Speed", "speed", 16, 500, 8)
+    make_slider(parent, "Jump", "jump", 50, 500, 36)
+    make_toggle(parent, "Fly", "fly", 64)
+    make_slider(parent, "Fly Speed", "fly_speed", 50, 500, 92)
+    make_toggle(parent, "Noclip", "noclip", 120)
+    make_toggle(parent, "Anti AFK", "anti_afk", 148)
+    make_toggle(parent, "Anti Kick", "anti_kick", 176)
 end
 
-local function build_esp_tab(parent)
-    make_toggle(parent, "ESP Players", "esp_players", 10)
-    make_toggle(parent, "ESP Fruits", "esp_fruits", 45)
-    make_toggle(parent, "ESP Chests", "esp_chests", 80)
-    make_toggle(parent, "ESP Boss", "esp_boss", 115)
-    make_slider(parent, "ESP Distance", "esp_distance", 200, 5000, 150)
+build_esp_tab = function(parent)
+    make_toggle(parent, "ESP Players", "esp_players", 8)
+    make_toggle(parent, "ESP Fruits", "esp_fruits", 36)
+    make_toggle(parent, "ESP Chests", "esp_chests", 64)
+    make_toggle(parent, "ESP Boss", "esp_boss", 92)
+    make_slider(parent, "ESP Distance", "esp_distance", 200, 5000, 120)
 end
 
-local function build_fruit_tab(parent)
-    make_toggle(parent, "Fruit Sniper", "fruit_sniper", 10)
-    make_toggle(parent, "Hop Fruits", "hop_fruits", 45)
-    make_toggle(parent, "Random Fruits", "auto_fruit", 80)
+build_fruit_tab = function(parent)
+    make_toggle(parent, "Fruit Sniper", "fruit_sniper", 8)
+    make_toggle(parent, "Hop Fruits", "hop_fruits", 36)
+    make_toggle(parent, "Random Fruits", "auto_fruit", 64)
 end
 
-local function build_combat_tab(parent)
-    make_toggle(parent, "Aimbot", "aimbot", 10)
-    make_slider(parent, "Aimbot Smooth", "aimbot_smooth", 0.05, 1, 45)
-    make_toggle(parent, "Hitbox Expand", "hitbox_expand", 80)
-    make_slider(parent, "Hitbox Size", "hitbox_size", 5, 50, 115)
-    make_toggle(parent, "Auto Skill", "auto_skill", 150)
+build_combat_tab = function(parent)
+    make_toggle(parent, "Aimbot", "aimbot", 8)
+    make_slider(parent, "Aimbot Smooth", "aimbot_smooth", 0.05, 1, 36)
+    make_toggle(parent, "Hitbox Expand", "hitbox_expand", 64)
+    make_slider(parent, "Hitbox Size", "hitbox_size", 5, 50, 92)
+    make_toggle(parent, "Auto Skill", "auto_skill", 120)
 end
 
-local function build_settings_tab(parent)
-    make_slider(parent, "FPS Limit", "fps_limit", 30, 360, 10)
-    make_toggle(parent, "Boost FPS", "boost_fps", 45)
+build_settings_tab = function(parent)
+    make_slider(parent, "FPS Limit", "fps_limit", 30, 360, 8)
+    make_toggle(parent, "Boost FPS", "boost_fps", 36)
 
     local wh_frame = Instance.new("Frame")
-    wh_frame.Size = UDim2.new(1, -20, 0, 30)
-    wh_frame.Position = UDim2.new(0, 10, 0, 80)
+    wh_frame.Size = UDim2.new(1, -16, 0, 26)
+    wh_frame.Position = UDim2.new(0, 8, 0, 64)
     wh_frame.BackgroundTransparency = 1
     wh_frame.Parent = parent
 
     local wh_label = Instance.new("TextLabel")
     wh_label.Size = UDim2.new(0.4, 0, 1, 0)
     wh_label.BackgroundTransparency = 1
-    wh_label.Text = "Webhook URL"
+    wh_label.Text = "Webhook"
     wh_label.TextColor3 = Color3.new(0.9, 0.9, 0.9)
     wh_label.Font = Enum.Font.Code
-    wh_label.TextSize = 12
+    wh_label.TextSize = 11
     wh_label.TextXAlignment = Enum.TextXAlignment.Left
     wh_label.Parent = wh_frame
 
     local wh_input = Instance.new("TextBox")
-    wh_input.Size = UDim2.new(0.6, -10, 0, 24)
-    wh_input.Position = UDim2.new(0.4, 5, 0.5, -12)
+    wh_input.Size = UDim2.new(0.6, -8, 0, 20)
+    wh_input.Position = UDim2.new(0.4, 4, 0.5, -10)
     wh_input.BackgroundColor3 = Color3.new(0.15, 0.15, 0.18)
     wh_input.BorderSizePixel = 0
     wh_input.Text = config.webhook_url
     wh_input.TextColor3 = Color3.new(0.9, 0.9, 0.9)
     wh_input.Font = Enum.Font.Code
-    wh_input.TextSize = 11
+    wh_input.TextSize = 10
     wh_input.PlaceholderText = "https://discord.com/api/webhooks/..."
     wh_input.Parent = wh_frame
     wh_input.FocusLost:Connect(function()
@@ -871,85 +770,8 @@ local function build_settings_tab(parent)
     end)
 end
 
-local function main_loop()
-    table.insert(connections, RunService.Heartbeat:Connect(function(dt)
-        pcall(speed_loop)
-        pcall(noclip_loop)
-        pcall(fly_loop)
-        pcall(aimbot_loop)
-        pcall(auto_skill_loop)
-        if tick() - last_farm_check > 0.2 then
-            last_farm_check = tick()
-            pcall(auto_farm_loop)
-            pcall(auto_fruit_loop)
-            pcall(auto_leviathan_loop)
-            pcall(auto_christmas_loop)
-            pcall(auto_race_v4_loop)
-        end
-        if tick() - last_quest_check > 1 then
-            last_quest_check = tick()
-            pcall(auto_quest_loop)
-        end
-    end))
-
-    table.insert(connections, RunService.RenderStepped:Connect(function(dt)
-        if config.esp_players or config.esp_fruits or config.esp_chests or config.esp_boss then
-            pcall(esp_loop)
-        end
-    end))
-
-    table.insert(connections, RunService.Heartbeat:Connect(function()
-        pcall(boost_fps_loop)
-        pcall(fps_cap_loop)
-        pcall(webhook_loop)
-    end))
-end
-
-create_ui()
-pcall(main_loop)
-
-pcall(function()
-    LP.CharacterAdded:Connect(function(char)
-        task.wait(0.5)
-        if config.get_melee then
-            pcall(function()
-                local tool = LP.Backpack:FindFirstChildOfClass("Tool")
-                if tool then
-                    tool.Parent = char
-                end
-            end)
-        end
-    end)
-end)
-
-getgenv().K7 = {
-    config = config,
-    restore = function()
-        for _, c in ipairs(connections) do
-            pcall(function() c:Disconnect() end)
-        end
-        connections = {}
-        restore_all()
-        stop_fly()
-        if esp_folder then
-            pcall(function() esp_folder:Destroy() end)
-        end
-        for _, obj in ipairs(esp_objects) do
-            pcall(function() obj:Destroy() end)
-        end
-        esp_objects = {}
-        if hud_gui then
-            pcall(function() hud_gui:Destroy() end)
-        end
-    end,
-    reload = function()
-        for _, c in ipairs(connections) do
-            pcall(function() c:Disconnect() end)
-        end
-        connections = {}
-        restore_all()
-        pcall(main_loop)
-    end,
-}
-
-print("[K7] HUD loaded. Toggle: getgenv().K7.restore() or .reload()")
+local function create_ui()
+    local sg = Instance.new("ScreenGui")
+    sg.Name = "banof4ck"
+    sg.ResetOnSpawn = false
+    sg
