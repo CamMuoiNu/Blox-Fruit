@@ -558,7 +558,7 @@ local function webhook_loop()
         end
     end)
     local data = {
-        content = string.format("K7 Report\nUser: %s\nLevel: %d\nBerry: %d", LP.Name, level, berry)
+        content = string.format("banof4ck Report\nUser: %s\nLevel: %d\nBerry: %d", LP.Name, level, berry)
     }
     local body = HttpService:JSONEncode(data)
     pcall(function()
@@ -774,4 +774,232 @@ local function create_ui()
     local sg = Instance.new("ScreenGui")
     sg.Name = "banof4ck"
     sg.ResetOnSpawn = false
-    sg
+    sg.IgnoreGuiInset = true
+    sg.DisplayOrder = 999999
+    sg.Parent = LP:WaitForChild("PlayerGui")
+    hud_gui = sg
+
+    local main = Instance.new("Frame")
+    main.Name = "Main"
+    main.Size = UDim2.new(0, 420, 0, 300)
+    main.Position = UDim2.new(0.5, -210, 0.5, -150)
+    main.BackgroundColor3 = Color3.new(0.08, 0.08, 0.1)
+    main.BackgroundTransparency = 0.1
+    main.BorderSizePixel = 0
+    main.Active = true
+    main.Draggable = true
+    main.Parent = sg
+
+    local title = Instance.new("Frame")
+    title.Name = "TitleBar"
+    title.Size = UDim2.new(1, 0, 0, 26)
+    title.BackgroundColor3 = Color3.new(0.1, 0.6, 0.4)
+    title.BorderSizePixel = 0
+    title.Parent = main
+
+    local title_label = Instance.new("TextLabel")
+    title_label.Size = UDim2.new(1, -56, 1, 0)
+    title_label.Position = UDim2.new(0, 8, 0, 0)
+    title_label.BackgroundTransparency = 1
+    title_label.Text = "banof4ck"
+    title_label.TextColor3 = Color3.new(1, 1, 1)
+    title_label.Font = Enum.Font.Code
+    title_label.TextSize = 13
+    title_label.TextXAlignment = Enum.TextXAlignment.Left
+    title_label.Parent = title
+
+    local min_btn = Instance.new("TextButton")
+    min_btn.Name = "Minimize"
+    min_btn.Size = UDim2.new(0, 26, 1, 0)
+    min_btn.Position = UDim2.new(1, -52, 0, 0)
+    min_btn.BackgroundColor3 = Color3.new(0.2, 0.4, 0.8)
+    min_btn.BorderSizePixel = 0
+    min_btn.Text = "–"
+    min_btn.TextColor3 = Color3.new(1, 1, 1)
+    min_btn.Font = Enum.Font.Code
+    min_btn.TextSize = 14
+    min_btn.Parent = title
+
+    local close = Instance.new("TextButton")
+    close.Name = "Close"
+    close.Size = UDim2.new(0, 26, 1, 0)
+    close.Position = UDim2.new(1, -26, 0, 0)
+    close.BackgroundColor3 = Color3.new(0.8, 0.2, 0.2)
+    close.BorderSizePixel = 0
+    close.Text = "X"
+    close.TextColor3 = Color3.new(1, 1, 1)
+    close.Font = Enum.Font.Code
+    close.TextSize = 13
+    close.Parent = title
+
+    local tab_bar = Instance.new("Frame")
+    tab_bar.Name = "TabBar"
+    tab_bar.Size = UDim2.new(1, 0, 0, 26)
+    tab_bar.Position = UDim2.new(0, 0, 0, 26)
+    tab_bar.BackgroundColor3 = Color3.new(0.12, 0.12, 0.15)
+    tab_bar.BorderSizePixel = 0
+    tab_bar.Parent = main
+
+    local content = Instance.new("Frame")
+    content.Name = "Content"
+    content.Size = UDim2.new(1, 0, 1, -52)
+    content.Position = UDim2.new(0, 0, 0, 52)
+    content.BackgroundColor3 = Color3.new(0.08, 0.08, 0.1)
+    content.BorderSizePixel = 0
+    content.Parent = main
+
+    local float_btn = Instance.new("TextButton")
+    float_btn.Name = "FloatButton"
+    float_btn.Size = UDim2.new(0, 100, 0, 34)
+    float_btn.Position = UDim2.new(0, 20, 0, 100)
+    float_btn.BackgroundColor3 = Color3.new(0.1, 0.6, 0.4)
+    float_btn.BorderSizePixel = 0
+    float_btn.Text = "banof4ck"
+    float_btn.TextColor3 = Color3.new(1, 1, 1)
+    float_btn.Font = Enum.Font.Code
+    float_btn.TextSize = 12
+    float_btn.Visible = false
+    float_btn.Active = true
+    float_btn.Draggable = true
+    float_btn.Parent = sg
+
+    local tabs = {
+        {name = "Farm", func = function() build_farm_tab(content) end},
+        {name = "Teleport", func = function() build_teleport_tab(content) end},
+        {name = "Player", func = function() build_player_tab(content) end},
+        {name = "ESP", func = function() build_esp_tab(content) end},
+        {name = "Fruit", func = function() build_fruit_tab(content) end},
+        {name = "Combat", func = function() build_combat_tab(content) end},
+        {name = "Settings", func = function() build_settings_tab(content) end},
+    }
+
+    local tab_buttons = {}
+
+    local function switch_tab(tab)
+        for _, child in ipairs(content:GetChildren()) do
+            child:Destroy()
+        end
+        for _, btn in ipairs(tab_buttons) do
+            btn.BackgroundColor3 = Color3.new(0.15, 0.15, 0.18)
+        end
+        tab.btn.BackgroundColor3 = Color3.new(0.1, 0.6, 0.4)
+        tab.func()
+    end
+
+    for i, tab in ipairs(tabs) do
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0, 60, 1, 0)
+        btn.Position = UDim2.new(0, (i-1)*60, 0, 0)
+        btn.BackgroundColor3 = Color3.new(0.15, 0.15, 0.18)
+        btn.BorderSizePixel = 0
+        btn.Text = tab.name
+        btn.TextColor3 = Color3.new(1, 1, 1)
+        btn.Font = Enum.Font.Code
+        btn.TextSize = 10
+        btn.Parent = tab_bar
+        tab.btn = btn
+        table.insert(tab_buttons, btn)
+        btn.MouseButton1Click:Connect(function()
+            switch_tab(tab)
+        end)
+    end
+
+    switch_tab(tabs[1])
+
+    min_btn.MouseButton1Click:Connect(function()
+        main.Visible = false
+        float_btn.Visible = true
+    end)
+
+    float_btn.MouseButton1Click:Connect(function()
+        main.Visible = true
+        float_btn.Visible = false
+    end)
+
+    close.MouseButton1Click:Connect(function()
+        sg:Destroy()
+    end)
+end
+
+local function main_loop()
+    table.insert(connections, RunService.Heartbeat:Connect(function(dt)
+        pcall(speed_loop)
+        pcall(noclip_loop)
+        pcall(fly_loop)
+        pcall(aimbot_loop)
+        pcall(auto_skill_loop)
+        if tick() - last_farm_check > 0.2 then
+            last_farm_check = tick()
+            pcall(auto_farm_loop)
+            pcall(auto_fruit_loop)
+            pcall(auto_leviathan_loop)
+            pcall(auto_christmas_loop)
+            pcall(auto_race_v4_loop)
+        end
+        if tick() - last_quest_check > 1 then
+            last_quest_check = tick()
+            pcall(auto_quest_loop)
+        end
+    end))
+
+    table.insert(connections, RunService.RenderStepped:Connect(function(dt)
+        if config.esp_players or config.esp_fruits or config.esp_chests or config.esp_boss then
+            pcall(esp_loop)
+        end
+    end))
+
+    table.insert(connections, RunService.Heartbeat:Connect(function()
+        pcall(boost_fps_loop)
+        pcall(fps_cap_loop)
+        pcall(webhook_loop)
+    end))
+end
+
+create_ui()
+pcall(main_loop)
+
+pcall(function()
+    LP.CharacterAdded:Connect(function(char)
+        task.wait(0.5)
+        if config.get_melee then
+            pcall(function()
+                local tool = LP.Backpack:FindFirstChildOfClass("Tool")
+                if tool then
+                    tool.Parent = char
+                end
+            end)
+        end
+    end)
+end)
+
+getgenv().banof4ck = {
+    config = config,
+    restore = function()
+        for _, c in ipairs(connections) do
+            pcall(function() c:Disconnect() end)
+        end
+        connections = {}
+        restore_all()
+        stop_fly()
+        if esp_folder then
+            pcall(function() esp_folder:Destroy() end)
+        end
+        for _, obj in ipairs(esp_objects) do
+            pcall(function() obj:Destroy() end)
+        end
+        esp_objects = {}
+        if hud_gui then
+            pcall(function() hud_gui:Destroy() end)
+        end
+    end,
+    reload = function()
+        for _, c in ipairs(connections) do
+            pcall(function() c:Disconnect() end)
+        end
+        connections = {}
+        restore_all()
+        pcall(main_loop)
+    end,
+}
+
+print("[banof4ck] loaded. Toggle: getgenv().banof4ck.restore() or .reload()")
