@@ -338,6 +338,61 @@ local function stroke(parent, color, transparency, thickness)
 	})
 end
 
+-- Logo mới cho nút mở menu / logo topbar: vòng quỹ đạo nghiêng + 2 ngôi sao 4 cánh.
+-- Nếu đã up ảnh lên Roblox và có asset ID thì điền vào INST_LOGO_ASSET để dùng ảnh thật.
+local INST_LOGO_ASSET = ""
+
+local function instLogo(parent, size, color)
+	color = color or Color3.new(1, 1, 1)
+	local frame = new("Frame", {
+		Name = "InstLogo",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromOffset(size, size),
+		BackgroundTransparency = 1,
+		Parent = parent,
+	})
+	if INST_LOGO_ASSET ~= "" then
+		new("ImageLabel", {
+			Name = "LogoImage",
+			Size = UDim2.fromScale(1, 1),
+			BackgroundTransparency = 1,
+			Image = INST_LOGO_ASSET,
+			ImageColor3 = color,
+			ScaleType = Enum.ScaleType.Fit,
+			Parent = frame,
+		})
+		return frame
+	end
+	local ring = new("Frame", {
+		Name = "Ring",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.5),
+		Size = UDim2.fromScale(0.8, 0.44),
+		BackgroundTransparency = 1,
+		Rotation = -32,
+		Parent = frame,
+	})
+	new("UICorner", { CornerRadius = UDim.new(1, 0), Parent = ring })
+	stroke(ring, color, 0, math.max(1, size * 0.08))
+	local function star(px, py, s)
+		local d = new("Frame", {
+			Name = "Star",
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.fromScale(px, py),
+			Size = UDim2.fromOffset(s, s),
+			BackgroundColor3 = color,
+			BorderSizePixel = 0,
+			Rotation = 45,
+			Parent = frame,
+		})
+		corner(d, math.max(1, s * 0.18))
+	end
+	star(0.27, 0.73, size * 0.2)
+	star(0.75, 0.27, size * 0.26)
+	return frame
+end
+
 local function pad(parent, l, t, r, b)
 	return new("UIPadding", {
 		PaddingLeft = UDim.new(0, l),
@@ -846,12 +901,7 @@ function Library:CreateWindow(o)
 	})
 	A(logo, "BackgroundColor3")
 	corner(logo, 999)
-	corner(new("ImageLabel", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Image = "rbxassetid://96220014754961",
-		Parent = logo,
-	}), 999)
+	instLogo(logo, 18)
 
 	local titleRow = new("Frame", {
 		Position = UDim2.new(0, 48, 0, 0),
@@ -1340,12 +1390,7 @@ function Library:CreateWindow(o)
 	})
 	corner(fab, 999)
 	local fabStroke = stroke(fab, Color3.new(1, 1, 1), 0, 1.5)
-	corner(new("ImageLabel", {
-		Size = UDim2.fromScale(1, 1),
-		BackgroundTransparency = 1,
-		Image = "rbxassetid://96220014754961",
-		Parent = fab,
-	}), 999)
+	instLogo(fab, 26)
 
 	if not isTouchDevice then
 		fab.MouseEnter:Connect(function()
